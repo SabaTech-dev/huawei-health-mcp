@@ -1,0 +1,14 @@
+# gitleaks baseline — huawei-health-mcp (card 1c9c5986, pick 🅲 «Todo a baseline sin rotar», poll 45752, 08-dic)
+# Decisión owner 08-dic: SECRET_KEY/HUAWEI_CLIENT_SECRET aceptados como riesgo documentado
+# (rotación deferred — re-abrir solo por orden Joker). No reescribir historia.
+#
+# api/.env.production local (untracked, dir-scan del cron — fingerprints verbatim del JSON 07-dic):
+/srv/repos/huawei-health-mcp/api/.env.production:generic-api-key:13
+/srv/repos/huawei-health-mcp/api/.env.production:generic-api-key:26
+#
+# Historia git (commits 7bfb568 / 4b930ef — viven en origin; clones locales stale tras 27-jul):
+# pendiente completar fingerprints — requiere SHAs completos de origin:
+#   git ls-remote origin && git log --all --format=%H -- api/.env.production  (o git rev-parse 7bfb568^{commit} 4b930ef^{commit})
+#   y la línea del SECRET_KEY en la versión histórica del fichero (probable 13/26, misma copia).
+# Los scans diarios del cron son dir-mode (working tree) — la historia NO aparece en ellos;
+# estos fingerprints de historia solo aplican a un `gitleaks detect` (historia) futuro.
