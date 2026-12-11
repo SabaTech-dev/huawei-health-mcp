@@ -6,9 +6,13 @@
 /srv/repos/huawei-health-mcp/api/.env.production:generic-api-key:13
 /srv/repos/huawei-health-mcp/api/.env.production:generic-api-key:26
 #
-# Historia git (commits 7bfb568 / 4b930ef — viven en origin; clones locales stale tras 27-jul):
-# pendiente completar fingerprints — requiere SHAs completos de origin:
-#   git ls-remote origin && git log --all --format=%H -- api/.env.production  (o git rev-parse 7bfb568^{commit} 4b930ef^{commit})
-#   y la línea del SECRET_KEY en la versión histórica del fichero (probable 13/26, misma copia).
+# Historia git — fingerprints full-SHA completados 11-dic (card 926f08ff; SHAs locales = origin):
+# Match real = SECRET_KEY (64-hex). Línea 13 = HUAWEI_CLIENT_SECRET=REDACTED (placeholder, incluida por robustez).
+4b930ef8bc1cec17aa04ee79424d96befbc5ca1a:docker-compose.yml:generic-api-key:24
+4b930ef8bc1cec17aa04ee79424d96befbc5ca1a:api/.env.production:generic-api-key:26
+4b930ef8bc1cec17aa04ee79424d96befbc5ca1a:api/.env.production:generic-api-key:13
+7bfb56876e8658bd656d301f6fcfc9e7be1a2e9f:api/.env.production:generic-api-key:26
+7bfb56876e8658bd656d301f6fcfc9e7be1a2e9f:api/.env.production:generic-api-key:13
+#
 # Los scans diarios del cron son dir-mode (working tree) — la historia NO aparece en ellos;
 # estos fingerprints de historia solo aplican a un `gitleaks detect` (historia) futuro.
