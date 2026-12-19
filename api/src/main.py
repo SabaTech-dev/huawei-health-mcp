@@ -55,11 +55,16 @@ async def lifespan(app: FastAPI):
 
 
 # Create FastAPI app
+# H-01 (auditoría web 18-dic): Swagger/OpenAPI desactivados — la superficie pública
+# queda cubierta además por regla CF 403 en /docs,/redoc,/openapi.json (card 47d4152f).
 app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
     description="Backend API for Huawei Health MCP Server",
     lifespan=lifespan,
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
 )
 
 # Add CORS middleware
