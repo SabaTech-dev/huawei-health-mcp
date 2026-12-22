@@ -58,11 +58,25 @@ async def init_test_app():
 
 @pytest_asyncio.fixture
 async def client(init_test_app):
-    """Create async test client (no lifespan; mocks installed via init_test_app)."""
-    async with AsyncClient(
-        transport=ASGITransport(app=init_test_app), base_url="http://test"
-    ) as client:
-        yield client
+    """Create async test client (no lifespan; mocks installed via init_test_app).
+
+    Sends a Bearer api_token by default so legacy route tests keep exercising
+    business logic; the auth guard itself is covered by test_api_token_auth.py.
+    """
+    from src.config import get_settings
+
+    settings = get_settings()
+    saved_token = settings.api_token
+    settings.api_token = "test-api-token"
+    try:
+        async with AsyncClient(
+            transport=ASGITransport(app=init_test_app),
+            base_url="http://test",
+            headers={"Authorization": "Bearer test-api-token"},
+        ) as client:
+            yield client
+    finally:
+        settings.api_token = saved_token
 
 
 @pytest_asyncio.fixture

@@ -5,7 +5,10 @@ Implements authorization code flow with automatic token refresh.
 
 import httpx
 import base64
+import secrets
 import logging
+
+from fastapi import HTTPException, Request
 from datetime import datetime, timedelta
 from typing import Optional, Tuple
 from urllib.parse import urlencode
@@ -14,6 +17,38 @@ from .config import get_settings
 from .storage import Storage
 
 logger = logging.getLogger(__name__)
+
+
+def verify_api_token(request: Request) -> None:
+    """
+    Bearer-token guard for health-data endpoints (fail-closed).
+
+    Validates the Authorization header against the configured api_token
+    using a constant-time comparison. Fails closed: if api_token is unset
+    or the header is missing/invalid, the request is rejected with 401.
+    """
+    settings = get_settings()
+    if not settings.api_token:
+        raise HTTPException(
+            status_code=401,
+            detail="API token not configured; access denied",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    auth_header = request.headers.get("Authorization", "")
+    if not auth_header.startswith("Bearer "):
+        raise HTTPException(
+            status_code=401,
+            detail="Missing Bearer token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    token = auth_header[len("Bearer ") :]
+    if not secrets.compare_digest(token, settings.api_token):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid API token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
 
 # Default timeout for OAuth token endpoint calls (seconds).
 OAUTH_TIMEOUT_SECONDS = 15.0
