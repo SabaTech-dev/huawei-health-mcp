@@ -6,7 +6,7 @@ from fastapi import APIRouter, HTTPException, Depends, Request
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
 
-from ..auth import OAuthManager, OAuthError
+from ..auth import OAuthManager, OAuthError, verify_api_token
 from ..main import get_oauth_manager
 
 router = APIRouter()
@@ -105,7 +105,7 @@ async def oauth_callback_post(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.post("/refresh")
+@router.post("/refresh", dependencies=[Depends(verify_api_token)])
 async def refresh_token(
     request: RefreshTokenRequest, oauth: OAuthManager = Depends(get_oauth_manager)
 ):
@@ -136,7 +136,7 @@ async def auth_status(oauth: OAuthManager = Depends(get_oauth_manager)):
     return {"authenticated": is_authenticated}
 
 
-@router.post("/logout")
+@router.post("/logout", dependencies=[Depends(verify_api_token)])
 async def logout(oauth: OAuthManager = Depends(get_oauth_manager)):
     """
     Logout and revoke tokens.
