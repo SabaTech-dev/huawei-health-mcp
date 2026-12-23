@@ -1,0 +1,18 @@
+# gitleaks baseline — huawei-health-mcp (card 1c9c5986, pick 🅲 «Todo a baseline sin rotar», poll 45752, 08-dic)
+# Decisión owner 08-dic: SECRET_KEY/HUAWEI_CLIENT_SECRET aceptados como riesgo documentado
+# (rotación deferred — re-abrir solo por orden Joker). No reescribir historia.
+#
+# api/.env.production local (untracked, dir-scan del cron — fingerprints verbatim del JSON 07-dic):
+/srv/repos/huawei-health-mcp/api/.env.production:generic-api-key:13
+/srv/repos/huawei-health-mcp/api/.env.production:generic-api-key:26
+#
+# Historia git — fingerprints full-SHA completados 11-dic (card 926f08ff; SHAs locales = origin):
+# Match real = SECRET_KEY (64-hex). Línea 13 = HUAWEI_CLIENT_SECRET=REDACTED (placeholder, incluida por robustez).
+4b930ef8bc1cec17aa04ee79424d96befbc5ca1a:docker-compose.yml:generic-api-key:24
+4b930ef8bc1cec17aa04ee79424d96befbc5ca1a:api/.env.production:generic-api-key:26
+4b930ef8bc1cec17aa04ee79424d96befbc5ca1a:api/.env.production:generic-api-key:13
+7bfb56876e8658bd656d301f6fcfc9e7be1a2e9f:api/.env.production:generic-api-key:26
+7bfb56876e8658bd656d301f6fcfc9e7be1a2e9f:api/.env.production:generic-api-key:13
+#
+# Los scans diarios del cron son dir-mode (working tree) — la historia NO aparece en ellos;
+# estos fingerprints de historia solo aplican a un `gitleaks detect` (historia) futuro.
