@@ -4,11 +4,18 @@ SQLite storage module for caching health data and OAuth tokens.
 
 import aiosqlite
 import json
+import os
+import stat
 from datetime import datetime
 from pathlib import Path
 from typing import Optional, Any, Dict, List
 
+from cryptography.fernet import Fernet, InvalidToken
 from .config import get_settings
+
+
+class NoEncryptionKeyError(RuntimeError):
+    """F-03: raised when saving tokens without a configured encryption key."""
 
 
 class Storage:
@@ -26,6 +33,8 @@ class Storage:
         db_file.parent.mkdir(parents=True, exist_ok=True)
         
         self._db = await aiosqlite.connect(self.db_path)
+        # F-03: restrict the SQLite file to owner-only access
+        os.chmod(self.db_path, 0o600)
         await self._create_tables()
     
     async def disconnect(self) -> None:
@@ -68,8 +77,18 @@ class Storage:
     
     # --- Token Methods ---
     
+    def _fernet(self) -> Fernet:
+        """F-03: build the Fernet cipher from settings (fail-closed)."""
+        key = get_settings().token_encryption_key
+        if not key:
+            raise NoEncryptionKeyError(
+                "TOKEN_ENCRYPTION_KEY is not configured; refusing to store tokens in plaintext (F-03)"
+            )
+        return Fernet(key.encode())
+
     async def save_token(self, token_data: Dict[str, Any]) -> None:
-        """Save OAuth token data."""
+        """Save OAuth token data (encrypted at rest, F-03)."""
+        f = self._fernet()
         await self._db.execute(
             """
             INSERT OR REPLACE INTO oauth_tokens 
@@ -77,8 +96,8 @@ class Storage:
             VALUES (1, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
             """,
             (
-                token_data["access_token"],
-                token_data["refresh_token"],
+                f.encrypt(token_data["access_token"].encode()).decode(),
+                f.encrypt(token_data["refresh_token"].encode()).decode(),
                 token_data["expires_in"],
                 token_data.get("token_type", "Bearer"),
                 token_data["expires_at"]
@@ -91,9 +110,18 @@ class Storage:
         async with self._db.execute("SELECT * FROM oauth_tokens WHERE id = 1") as cursor:
             row = await cursor.fetchone()
             if row:
+                key = get_settings().token_encryption_key
+                if not key:
+                    return None  # F-03 fail-closed: cannot decrypt without key
+                f = Fernet(key.encode())
+                try:
+                    access = f.decrypt(row[1].encode()).decode()
+                    refresh = f.decrypt(row[2].encode()).decode()
+                except InvalidToken:
+                    return None  # corrupted or foreign-encrypted rows: fail-closed
                 return {
-                    "access_token": row[1],
-                    "refresh_token": row[2],
+                    "access_token": access,
+                    "refresh_token": refresh,
                     "expires_in": row[3],
                     "token_type": row[4],
                     "expires_at": row[5]

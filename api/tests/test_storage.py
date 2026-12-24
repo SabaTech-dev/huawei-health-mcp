@@ -9,7 +9,10 @@ from src.storage import Storage, get_storage, close_storage
 
 
 @pytest_asyncio.fixture
-async def storage(tmp_path):
+async def storage(tmp_path, monkeypatch):
+    from cryptography.fernet import Fernet
+    from src.config import get_settings
+    monkeypatch.setattr(get_settings(), "token_encryption_key", Fernet.generate_key().decode())
     store = Storage(db_path=str(tmp_path / "test.db"))
     await store.connect()
     yield store

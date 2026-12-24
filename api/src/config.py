@@ -36,6 +36,12 @@ class Settings(BaseSettings):
     
     # API authentication
     api_token: Optional[str] = None
+
+    # F-02: explicit CORS allowlist (comma-separated origins; empty = no CORS)
+    cors_origins: list = []
+
+    # F-03: Fernet key used to encrypt OAuth tokens at rest (required)
+    token_encryption_key: Optional[str] = None
     
     # Cache settings
     cache_ttl_seconds: int = 300  # 5 minutes

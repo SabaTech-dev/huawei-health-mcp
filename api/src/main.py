@@ -75,14 +75,22 @@ app = FastAPI(
     openapi_url=None,
 )
 
-# Add CORS middleware
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],  # Configure appropriately for production
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+def configure_cors(target: FastAPI, origins: list) -> None:
+    """F-02: apply an explicit CORS allowlist. Wildcards are rejected."""
+    # empty list = middleware present but no origin allowed (fail-closed)
+    if "*" in origins:
+        raise ValueError("CORS wildcard origin is not allowed (F-02)")
+    target.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(origins),
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "DELETE"],
+        allow_headers=["Authorization", "Content-Type"],
+    )
+
+
+# F-02: explicit allowlist from settings (CORS_ORIGINS env, comma-separated)
+configure_cors(app, get_settings().cors_origins)
 
 
 # --- Dependencies ---
