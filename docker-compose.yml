@@ -10,7 +10,7 @@ services:
       - ./api/data:/app/data
     environment:
       - APP_NAME=Huawei Health MCP API
-      - APP_VERSION=1.0.0
+      - APP_VERSION=0.2.0
       - HOST=0.0.0.0
       - PORT=8080
       - HUAWEI_CLIENT_ID=${HUAWEI_CLIENT_ID}

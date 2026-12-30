@@ -1,6 +1,6 @@
 {
   "name": "huawei-health-mcp",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "MCP Server for Huawei Health Kit — Connect health data to AI agents",
   "main": "dist/index.js",
   "scripts": {
